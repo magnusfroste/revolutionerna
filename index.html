@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Revolutionernas tid – historia 1700–1900</title>
+  <meta name="description" content="Historia för åk 7–9: upplysningen, revolutionerna, industrialiseringen och emigrationen. Ordna en tidslinje, bygg orsakskedjor, tolka källor och jämför då och nu.">
+  <meta name="skolappar:version" content="1.0.0">
+  <meta name="skolappar:updated" content="2026-12-04">
+  <meta name="theme-color" content="#2f4a7a">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <!-- Skolappar's snippet: anonymous counts of how the app is used, for its maker. Remove the line to opt out. -->
+  <script src="https://www.skolappar.org/kotten.js" defer></script>
+</head>
+<body>
+  <main id="app" class="app">
+    <!-- Top left is Kotten's (Skolappar's home button): the bar starts to the right of it (style.css, .bar) -->
+    <header class="bar">
+      <button class="back" id="back" type="button" hidden aria-label="Tillbaka till stationerna">‹ Stationer</button>
+      <span class="score" id="score" aria-live="polite">⭐ 0</span>
+      <button class="icon" id="sound" type="button" aria-label="Ljud på" aria-pressed="true">🔊</button>
+    </header>
+
+    <!-- Start: the stations -->
+    <section class="screen" id="home">
+      <h1>Revolutionernas tid</h1>
+      <p class="lead">1700–1900: nya idéer, nya maskiner, nya människor. Från ståndssamhälle till industrisamhälle – och vidare till Amerika.</p>
+      <div class="stations">
+        <button class="station" data-go="tid" type="button"><span class="ico" aria-hidden="true">⏳</span><b>Tidslinjen</b><small>dra händelserna i rätt ordning</small><i id="star-tid"></i></button>
+        <button class="station" data-go="kedja" type="button"><span class="ico" aria-hidden="true">⛓️</span><b>Orsak och följd</b><small>bygg kedjan från orsak till konsekvens</small><i id="star-kedja"></i></button>
+        <button class="station" data-go="kalla" type="button"><span class="ico" aria-hidden="true">📜</span><b>Källan</b><small>läs, tolka och granska</small><i id="star-kalla"></i></button>
+        <button class="station" data-go="emig" type="button"><span class="ico" aria-hidden="true">🚢</span><b>Till Amerika</b><small>varför lämnade en miljon svenskar landet?</small><i id="star-emig"></i></button>
+        <button class="station" data-go="danu" type="button"><span class="ico" aria-hidden="true">⚖️</span><b>Då och nu</b><small>1800, 1900 eller i dag?</small><i id="star-danu"></i></button>
+        <button class="station" data-go="quiz" type="button"><span class="ico" aria-hidden="true">🎓</span><b>Slutprovet</b><small>åtta frågor från hela perioden</small><i id="star-quiz"></i></button>
+      </div>
+      <div class="row foot">
+        <button class="link" data-go="info" type="button">Till läraren</button>
+        <span class="fine">Gratis, utan konto och utan reklam. Ingenting om dig lämnar enheten.</span>
+      </div>
+    </section>
+
+    <!-- Station 1: order events on a timeline -->
+    <section class="screen" id="tid" hidden>
+      <h2>Tidslinjen <span class="count" id="tid-count"></span></h2>
+      <p class="task" id="tid-q">Dra händelserna i ordning – den äldsta överst. Du kan också använda pilarna.</p>
+      <ol class="sortlist" id="tid-list" aria-label="Händelser att ordna"></ol>
+      <p class="feedback" id="tid-fb" aria-live="assertive"></p>
+      <div class="row"><button class="primary" id="tid-check" type="button">Kontrollera</button><button class="secondary" id="tid-next" type="button" hidden>Nästa</button></div>
+      <div class="result" id="tid-res"></div>
+    </section>
+
+    <!-- Station 2: cause and consequence chains -->
+    <section class="screen" id="kedja" hidden>
+      <h2>Orsak och följd <span class="count" id="kedja-count"></span></h2>
+      <p class="task" id="kedja-q"></p>
+      <ol class="chain" id="kedja-slots" aria-label="Kedjan"></ol>
+      <div class="pool" id="kedja-pool" aria-label="Länkar att placera"></div>
+      <p class="feedback" id="kedja-fb" aria-live="assertive"></p>
+      <div class="row"><button class="primary" id="kedja-check" type="button" disabled>Kontrollera</button><button class="secondary" id="kedja-next" type="button" hidden>Nästa</button></div>
+      <div class="result" id="kedja-res"></div>
+    </section>
+
+    <!-- Station 3: interpret a source -->
+    <section class="screen" id="kalla" hidden>
+      <h2>Källan <span class="count" id="kalla-count"></span></h2>
+      <figure class="source" id="kalla-src" hidden>
+        <figcaption id="kalla-cap"></figcaption>
+        <blockquote id="kalla-text"></blockquote>
+        <p class="srcnote" id="kalla-note"></p>
+      </figure>
+      <p class="question" id="kalla-q"></p>
+      <div class="choices" id="kalla-choices"></div>
+      <p class="feedback" id="kalla-fb" aria-live="assertive"></p>
+      <button class="secondary" id="kalla-next" type="button" hidden>Nästa</button>
+      <div class="result" id="kalla-res"></div>
+    </section>
+
+    <!-- Station 4: push and pull – emigration -->
+    <section class="screen" id="emig" hidden>
+      <h2>Till Amerika <span class="count" id="emig-count"></span></h2>
+      <p class="task" id="emig-q">Mellan 1850 och 1930 utvandrade drygt en miljon svenskar till Nordamerika. Var det ett skäl att <b>lämna Sverige</b> eller ett skäl att <b>välja Amerika</b>? Dra kortet eller tryck.</p>
+      <div class="sorter two" id="emig-sorter">
+        <button class="bin" type="button" data-bin="push"><b>← Bort från Sverige</b><small>det som drev ut</small></button>
+        <div class="deck" id="emig-deck"></div>
+        <button class="bin" type="button" data-bin="pull"><b>Till Amerika →</b><small>det som lockade</small></button>
+      </div>
+      <p class="feedback" id="emig-fb" aria-live="assertive"></p>
+      <button class="secondary" id="emig-next" type="button" hidden>Nästa kort</button>
+      <div class="result" id="emig-res"></div>
+    </section>
+
+    <!-- Station 5: then and now -->
+    <section class="screen" id="danu" hidden>
+      <h2>Då och nu <span class="count" id="danu-count"></span></h2>
+      <p class="task">Hör det här till Sverige omkring <b>1800</b>, omkring <b>1900</b> eller <b>i dag</b>? Dra kortet eller tryck.</p>
+      <div class="deck wide" id="danu-deck"></div>
+      <div class="sorter three" id="danu-sorter">
+        <button class="bin" type="button" data-bin="1800"><b>ca 1800</b><small>bondesamhället</small></button>
+        <button class="bin" type="button" data-bin="1900"><b>ca 1900</b><small>industrisamhället</small></button>
+        <button class="bin" type="button" data-bin="nu"><b>i dag</b><small>2020-talet</small></button>
+      </div>
+      <p class="feedback" id="danu-fb" aria-live="assertive"></p>
+      <button class="secondary" id="danu-next" type="button" hidden>Nästa kort</button>
+      <div class="result" id="danu-res"></div>
+    </section>
+
+    <!-- The final quiz (app.js: an explanation after every answer, right or wrong) -->
+    <section class="screen" id="quiz" hidden>
+      <h2>Slutprovet <span class="count" id="quiz-count"></span></h2>
+      <p class="question" id="q-text"></p>
+      <div class="choices" id="q-choices"></div>
+      <p class="feedback" id="q-fb" aria-live="assertive"></p>
+      <button class="secondary" id="q-next" type="button" hidden>Nästa fråga</button>
+      <div class="result" id="quiz-res"></div>
+    </section>
+
+    <!-- For the teacher -->
+    <section class="screen" id="info" hidden>
+      <h2>Till läraren</h2>
+      <p>Revolutionernas tid tränar perioden cirka 1700–1900 i historia för årskurs 7–9: upplysningens idéer, den amerikanska och den franska revolutionen, industrialiseringen i Storbritannien och Sverige, emigrationen till Amerika och folkrörelsernas framväxt.</p>
+      <h3>Centralt innehåll i Lgr22</h3>
+      <ul class="lgr">
+        <li><b>HI.7-9.1.3</b> Industrialiseringen i Europa och Sverige. Olika orsaker till industrialiseringen och konsekvenser av denna för människor och miljö. <i>(Orsak och följd, Då och nu, Tidslinjen)</i></li>
+        <li><b>HI.7-9.1.4</b> Revolutioner och framväxten av nya idéer, samhällsklasser och politiska ideologier. <i>(Tidslinjen, Källan, Slutprovet)</i></li>
+        <li><b>HI.7-9.1.5</b> Tolkning av historiska källor från någon tidsperiod och granskning utifrån källkritiska kriterier. Värdering av källornas relevans utifrån historiska frågor. <i>(Källan)</i></li>
+        <li><b>HI.7-9.3.3</b> Kontinuitet och förändring med utgångspunkt i långa historiska linjer kring levnadsvillkor, migration och makt. <i>(Då och nu, Till Amerika)</i></li>
+      </ul>
+      <h3>Så kan du använda appen på en lektion</h3>
+      <ol class="howto">
+        <li>Inled med Tidslinjen (5 min) så att alla får periodens ordning klar för sig.</li>
+        <li>Låt eleverna i par göra Orsak och följd eller Källan och motivera högt varför kedjan eller tolkningen håller.</li>
+        <li>Avsluta med Då och nu och diskutera: vad har förändrats, och vad är sig likt?</li>
+      </ol>
+      <p class="fine">Källorna märkta ”översatt” är verkliga texter i egen översättning. Källor märkta ”övningskälla” är skrivna för appen efter förebild av tidens brev, annonser och regler – de är inte verkliga dokument. Varje omgång drar nya uppgifter ur en större bank. Stjärnorna sparas bara på enheten.</p>
+    </section>
+  </main>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
